@@ -1,147 +1,407 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>ShopSmart | Online Shopping</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+    <title>ShopSmart 2.2 | Intelligent Retail Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-
 <body>
 
-    <!-- Navigation Bar -->
+    <!-- NAVIGATION -->
     <header class="navbar">
-
         <a href="/" class="brand">
             <img src="{{ url_for('static', filename='images/logo.png') }}"
-                 alt="ShopSmart Logo"
-                 class="logo">
-
+                 alt="ShopSmart Logo" class="logo">
             <span>ShopSmart</span>
         </a>
 
         <nav class="nav-links">
             <a href="#home">Home</a>
             <a href="#products">Products</a>
+            <a href="#analytics">Analytics</a>
+            <a href="#inventory">Inventory</a>
+            <a href="#performance">Performance Lab</a>
             <a href="#add-product">Add Product</a>
-            <a href="#cartSection">
-                Cart (<span id="cartCount">0</span>)
-            </a>
+            <a href="#cartSection">Cart (<span id="cartCount">0</span>)</a>
+            <a href="#checkout">Checkout</a>
         </nav>
-
     </header>
 
-    <!-- Hero Section -->
+    <!-- HERO -->
     <section class="hero" id="home">
-
         <div class="hero-content">
-
-            <p class="hero-tagline">WELCOME TO SHOPSMART</p>
-
-            <h1>
-                Find What You Need.<br>
-                Shop Smarter.
-            </h1>
-
-            <p>
-                Explore products across fashion, electronics,
-                accessories and more.
-            </p>
-
-            <a href="#products" class="hero-button">
-                Explore Products
-            </a>
-
+            <p class="hero-tagline">WELCOME TO SHOPSMART 2.2</p>
+            <h1>Find What You Need.<br>Shop Smarter.</h1>
+            <p>Discover, compare and explore products across multiple categories.</p>
+            <a href="#products" class="hero-button">Explore Products</a>
         </div>
-
     </section>
 
     <main class="container">
 
-        <!-- Search Section -->
+        <!-- SMART PRODUCT SEARCH -->
         <section class="search-section">
-
-            <h2>Find Your Products</h2>
+            <h2>Smart Product Discovery</h2>
+            <p class="search-description">
+                Search, filter and sort products to find exactly what you need.
+            </p>
 
             <div class="search-controls">
-
-                <input
-                    type="text"
-                    id="searchInput"
-                    placeholder="Search by product name..."
-                >
-
-                <button id="searchButton">Search</button>
-
-                <button id="showAllButton">Show All</button>
-
+                <input type="text" id="searchInput"
+                       placeholder="Search by product name or category..."
+                       autocomplete="off">
+                <button id="searchButton" type="button">Search</button>
             </div>
 
+            <div class="filter-controls">
+                <div class="filter-group">
+                    <label for="categoryFilter">Category</label>
+                    <select id="categoryFilter">
+                        <option value="all">All Categories</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="minPrice">Minimum Price (₹)</label>
+                    <input type="number" id="minPrice"
+                           placeholder="Minimum price" min="0" step="0.01">
+                </div>
+
+                <div class="filter-group">
+                    <label for="maxPrice">Maximum Price (₹)</label>
+                    <input type="number" id="maxPrice"
+                           placeholder="Maximum price" min="0" step="0.01">
+                </div>
+
+                <div class="filter-group">
+                    <label for="sortFilter">Sort Products</label>
+                    <select id="sortFilter">
+                        <option value="default">Default Order</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="name-asc">Name: A to Z</option>
+                        <option value="name-desc">Name: Z to A</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="filter-actions">
+                <button id="applyFiltersButton" type="button">Apply Filters</button>
+                <button id="showAllButton" type="button">Clear Filters</button>
+            </div>
+
+            <p id="resultsCount" class="results-count">Loading products...</p>
         </section>
 
-        <!-- Add Product Section -->
-        <section class="add-section" id="add-product">
+        <!-- ANALYTICS DASHBOARD -->
+        <section class="analytics-section" id="analytics">
+            <div class="section-heading">
+                <h2>ShopSmart Analytics Dashboard</h2>
+                <p>Understand your product catalogue through real-time data.</p>
+            </div>
 
+            <div class="analytics-toolbar">
+                <span id="analyticsStatus">Loading analytics...</span>
+                <button id="refreshAnalyticsButton" type="button">
+                    Refresh Analytics
+                </button>
+            </div>
+
+            <div class="analytics-grid">
+                <div class="analytics-card">
+                    <p>Total Products</p>
+                    <h3 id="totalProducts">--</h3>
+                    <span>Products in catalogue</span>
+                </div>
+
+                <div class="analytics-card">
+                    <p>Average Price</p>
+                    <h3 id="averagePrice">--</h3>
+                    <span>Average product price</span>
+                </div>
+
+                <div class="analytics-card">
+                    <p>Lowest Price</p>
+                    <h3 id="minimumPrice">--</h3>
+                    <span>Cheapest product</span>
+                </div>
+
+                <div class="analytics-card">
+                    <p>Highest Price</p>
+                    <h3 id="maximumPrice">--</h3>
+                    <span>Most expensive product</span>
+                </div>
+
+                <div class="analytics-card analytics-highlight">
+                    <p>Catalogue Price Sum</p>
+                    <h3 id="totalCatalogValue">--</h3>
+                    <span>Sum of listed product prices</span>
+                </div>
+            </div>
+
+            <div class="analytics-panel">
+                <h3>Category Distribution</h3>
+                <p class="panel-description">
+                    Number of products available in each category.
+                </p>
+                <div id="categoryChart" class="category-chart">
+                    <p>Category data will appear here.</p>
+                </div>
+            </div>
+
+            <div class="analytics-highlights">
+                <div class="highlight-card">
+                    <p class="highlight-label">Lowest Priced Product</p>
+                    <h3 id="cheapestProductName">--</h3>
+                    <p id="cheapestProductCategory">Category: --</p>
+                    <h4 id="cheapestProductPrice">--</h4>
+                </div>
+
+                <div class="highlight-card">
+                    <p class="highlight-label">Highest Priced Product</p>
+                    <h3 id="expensiveProductName">--</h3>
+                    <p id="expensiveProductCategory">Category: --</p>
+                    <h4 id="expensiveProductPrice">--</h4>
+                </div>
+            </div>
+        </section>
+
+        <!-- INVENTORY MANAGEMENT -->
+        <section class="inventory-section" id="inventory">
+            <div class="section-heading">
+                <h2>Inventory Management</h2>
+                <p>
+                    Monitor stock levels, manage product availability
+                    and identify products that need restocking.
+                </p>
+            </div>
+
+            <div class="inventory-toolbar">
+                <span id="inventoryStatus" role="status">
+                    Loading inventory...
+                </span>
+                <button id="refreshInventoryButton" type="button">
+                    Refresh Inventory
+                </button>
+            </div>
+
+            <div class="inventory-summary">
+                <div class="inventory-card">
+                    <p>Total Products</p>
+                    <h3 id="inventoryTotalProducts">--</h3>
+                    <span>Products being managed</span>
+                </div>
+
+                <div class="inventory-card">
+                    <p>Total Stock Units</p>
+                    <h3 id="totalInventoryUnits">--</h3>
+                    <span>Units available in inventory</span>
+                </div>
+
+                <div class="inventory-card inventory-highlight">
+                    <p>Inventory Value</p>
+                    <h3 id="inventoryValue">--</h3>
+                    <span>Value of available stock</span>
+                </div>
+
+                <div class="inventory-card inventory-warning">
+                    <p>Low Stock Products</p>
+                    <h3 id="lowStockCount">--</h3>
+                    <span>Products needing attention</span>
+                </div>
+
+                <div class="inventory-card inventory-danger">
+                    <p>Out of Stock</p>
+                    <h3 id="outOfStockCount">--</h3>
+                    <span>Products unavailable</span>
+                </div>
+            </div>
+
+            <div class="inventory-alert-panel">
+                <div>
+                    <h3>Inventory Alerts</h3>
+                    <p>
+                        Products with stock at or below the selected threshold.
+                    </p>
+                </div>
+
+                <div class="inventory-threshold-control">
+                    <label for="stockThreshold">Low Stock Threshold</label>
+                    <input type="number" id="stockThreshold"
+                           value="10" min="0">
+                    <button id="applyThresholdButton" type="button">Apply</button>
+                </div>
+            </div>
+
+            <div class="inventory-panel">
+                <h3>Products Requiring Restocking</h3>
+                <p class="panel-description">
+                    Review products with low or zero stock quantities.
+                </p>
+                <div id="lowStockProducts" class="low-stock-list">
+                    <p>Low-stock information will appear here.</p>
+                </div>
+            </div>
+
+            <div class="inventory-panel">
+                <div class="inventory-table-heading">
+                    <div>
+                        <h3>Inventory Stock Management</h3>
+                        <p class="panel-description">
+                            View and update stock quantities for your products.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="inventory-table-wrapper">
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Product ID</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Available Stock</th>
+                                <th>Stock Status</th>
+                                <th>Update Stock</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody">
+                            <tr>
+                                <td colspan="7">Loading inventory products...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEARCH PERFORMANCE LAB -->
+        <section class="performance-section" id="performance">
+            <div class="section-heading">
+                <h2>Search Performance Lab</h2>
+                <p>
+                    Compare Linear Search, Binary Search Tree and AVL Tree
+                    using real benchmark experiments.
+                </p>
+            </div>
+
+            <div class="performance-toolbar">
+                <span id="benchmarkStatus">Loading benchmark results...</span>
+                <button id="refreshBenchmarkButton" type="button">
+                    Refresh Benchmark
+                </button>
+            </div>
+
+            <div class="performance-summary">
+                <div class="performance-card">
+                    <p>Total Experiments</p>
+                    <h3 id="totalExperiments">--</h3>
+                    <span>Benchmark tests completed</span>
+                </div>
+
+                <div class="performance-card">
+                    <p>Largest Dataset</p>
+                    <h3 id="largestDataset">--</h3>
+                    <span>Products tested</span>
+                </div>
+
+                <div class="performance-card">
+                    <p>AVL Validation</p>
+                    <h3 id="avlValidation">--</h3>
+                    <span>Tree integrity checks</span>
+                </div>
+            </div>
+
+            <div class="performance-panel">
+                <h3>Search Algorithm Comparison</h3>
+                <p class="panel-description">
+                    Average search execution time in microseconds.
+                    Lower values indicate faster searching.
+                </p>
+
+                <div class="benchmark-filter">
+                    <label for="benchmarkOrderFilter">Insertion Order</label>
+                    <select id="benchmarkOrderFilter">
+                        <option value="Random">Random Insertion</option>
+                        <option value="Sorted">Sorted Insertion</option>
+                    </select>
+                </div>
+
+                <div id="benchmarkChart" class="benchmark-chart">
+                    <p>Benchmark chart will appear here.</p>
+                </div>
+            </div>
+
+            <div class="performance-panel">
+                <h3>Detailed Benchmark Results</h3>
+                <p class="panel-description">
+                    Compare all measured search times across dataset sizes.
+                </p>
+
+                <div class="benchmark-table-wrapper">
+                    <table class="benchmark-table">
+                        <thead>
+                            <tr>
+                                <th>Dataset</th>
+                                <th>Insertion Order</th>
+                                <th>Linear Search</th>
+                                <th>BST</th>
+                                <th>AVL Tree</th>
+                                <th>AVL Valid</th>
+                            </tr>
+                        </thead>
+                        <tbody id="benchmarkTableBody">
+                            <tr>
+                                <td colspan="6">Loading benchmark results...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADD PRODUCT -->
+        <section class="add-section" id="add-product">
             <h2>Add a Product</h2>
 
             <form id="productForm">
+                <input type="number" id="productId"
+                       placeholder="Product ID" min="1" required>
 
-                <input
-                    type="number"
-                    id="productId"
-                    placeholder="Product ID"
-                    required
-                >
+                <input type="text" id="productName"
+                       placeholder="Product name" required>
 
-                <input
-                    type="text"
-                    id="productName"
-                    placeholder="Product name"
-                    required
-                >
+                <input type="number" id="productPrice"
+                       placeholder="Price (₹)" min="0.01"
+                       step="0.01" required>
 
-                <input
-                    type="number"
-                    id="productPrice"
-                    placeholder="Price (₹)"
-                    min="0.01"
-                    step="0.01"
-                    required
-                >
+                <input type="text" id="productCategory"
+                       placeholder="Category">
 
-                <input
-                    type="text"
-                    id="productCategory"
-                    placeholder="Category"
-                >
+                <input type="number" id="productStock"
+                       placeholder="Initial stock quantity"
+                       value="20" min="0" required>
 
                 <button type="submit">Add Product</button>
-
             </form>
 
-            <p id="message"></p>
-
+            <p id="message" role="status" aria-live="polite"></p>
         </section>
 
-        <!-- Available Products -->
+        <!-- AVAILABLE PRODUCTS -->
         <section class="products-section" id="products">
-
             <div class="section-heading">
                 <h2>Explore Our Products</h2>
                 <p>Discover products selected for you.</p>
             </div>
 
             <div id="productsContainer" class="products-grid"></div>
-
         </section>
 
-        <!-- Shopping Cart -->
+        <!-- SHOPPING CART -->
         <section class="cart-section" id="cartSection">
-
             <div class="section-heading">
                 <h2>Your Shopping Cart</h2>
                 <p>Review the products you have added.</p>
@@ -152,44 +412,147 @@
             </div>
 
             <div class="cart-summary">
-                <h3>
-                    Total: ₹<span id="cartTotal">0.00</span>
-                </h3>
+                <h3>Total: ₹<span id="cartTotal">0.00</span></h3>
+            </div>
+        </section>
+
+        <!-- CUSTOMER CHECKOUT -->
+        <section class="checkout-section" id="checkout">
+            <div class="section-heading">
+                <h2>Secure Checkout</h2>
+                <p>Enter your details to place your order.</p>
             </div>
 
+            <div class="checkout-layout">
+
+                <form id="checkoutForm" class="checkout-form">
+
+                    <h3>Delivery Details</h3>
+
+                    <div class="checkout-field">
+                        <label for="checkoutName">Full Name</label>
+                        <input
+                            type="text"
+                            id="checkoutName"
+                            name="customer_name"
+                            autocomplete="name"
+                            required
+                            maxlength="100"
+                        >
+                    </div>
+
+                    <div class="checkout-field">
+                        <label for="checkoutEmail">Email Address</label>
+                        <input
+                            type="email"
+                            id="checkoutEmail"
+                            name="customer_email"
+                            autocomplete="email"
+                            required
+                            maxlength="150"
+                        >
+                    </div>
+
+                    <div class="checkout-field">
+                        <label for="checkoutPhone">Phone Number</label>
+                        <input
+                            type="tel"
+                            id="checkoutPhone"
+                            name="customer_phone"
+                            autocomplete="tel"
+                            required
+                            minlength="7"
+                            maxlength="20"
+                        >
+                    </div>
+
+                    <div class="checkout-field">
+                        <label for="checkoutAddress">Delivery Address</label>
+                        <textarea
+                            id="checkoutAddress"
+                            name="shipping_address"
+                            autocomplete="street-address"
+                            rows="4"
+                            required
+                            maxlength="500"
+                        ></textarea>
+                    </div>
+
+                    <button type="submit" id="placeOrderButton">
+                        Place Order
+                    </button>
+
+                    <p id="checkoutMessage"
+                       role="status"
+                       aria-live="polite"></p>
+                </form>
+
+                <aside class="checkout-summary">
+                    <h3>Order Summary</h3>
+
+                    <div id="checkoutItems">
+                        <p>Your order summary will appear here.</p>
+                    </div>
+
+                    <div class="checkout-total-row">
+                        <span>Total</span>
+                        <strong>
+                            ₹<span id="checkoutTotal">0.00</span>
+                        </strong>
+                    </div>
+                </aside>
+
+            </div>
+
+            <div id="orderConfirmation"
+                 class="order-confirmation"
+                 role="status"
+                 aria-live="polite"
+                 hidden>
+
+                <h3>Order placed successfully</h3>
+
+                <p>
+                    Your order ID:
+                    <strong id="confirmedOrderId"></strong>
+                </p>
+
+                <p id="confirmedOrderTotal"></p>
+            </div>
         </section>
 
     </main>
 
-    <!-- Footer -->
+    <!-- FOOTER -->
     <footer class="footer">
-
         <div class="footer-brand">
-
             <img
                 src="{{ url_for('static', filename='images/logo.png') }}"
                 alt="ShopSmart Logo"
                 class="footer-logo"
             >
-
-            <h2>ShopSmart</h2>
-
+            <h2>ShopSmart 2.2</h2>
         </div>
 
         <p>Electronics | Fashion | Accessories | More</p>
 
         <p class="footer-note">
-            Smart Shopping. Simple Searching.
+            Smart Shopping. Intelligent Searching.
         </p>
 
         <p class="copyright">
-            © 2026 ShopSmart. Built with Python, Flask and AVL Trees.
+            © 2026 ShopSmart. Built with Python, Flask, SQLite and AVL Trees.
         </p>
-
     </footer>
 
+    <!-- JAVASCRIPT FILES -->
     <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script src="{{ url_for('static', filename='analytics.js') }}"></script>
+    <script src="{{ url_for('static', filename='benchmark.js') }}"></script>
+    <script src="{{ url_for('static', filename='inventory.js') }}"></script>
 
 </body>
 </html>
-
+<script src="{{ url_for('static', filename='checkout.js') }}"></script>
+<script src="{{ url_for('static', filename='orders.js') }}"></script>
+<script src="{{ url_for('static', filename='auth.js') }}"></script>

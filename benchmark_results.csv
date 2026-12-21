@@ -1,0 +1,9 @@
+dataset_size,insertion_order,linear_search_us,bst_search_us,avl_search_us,avl_valid
+100,Random,1.5872,0.8768,0.7486,True
+100,Sorted,1.7286,3.332,0.6582,True
+500,Random,7.274,1.0292,0.9084,True
+500,Sorted,5.435,12.2372,0.6308,True
+1000,Random,10.5348,0.8606,0.7442,True
+1000,Sorted,15.634,29.2576,1.04,True
+2000,Random,47.7562,1.7902,1.21,True
+2000,Sorted,20.8388,52.5194,0.7808,True
