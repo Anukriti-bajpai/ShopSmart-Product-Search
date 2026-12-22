@@ -35,6 +35,7 @@ from database import (
 # ============================================================
 
 app = Flask(__name__)
+BENCHMARK_FILE = Path(__file__).resolve().parent / "benchmark_results.csv"
 
 app.secret_key = os.environ.get(
     "SECRET_KEY",
