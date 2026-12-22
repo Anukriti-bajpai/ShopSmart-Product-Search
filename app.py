@@ -10,6 +10,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import os
 import csv
 import time
+import hmac
 
 from product import Product
 from product_manager import ProductManager
@@ -24,7 +25,8 @@ from database import (
     create_user,
     get_user_by_email,
     get_user_by_id,
-    get_orders_by_user
+    get_orders_by_user,
+    get_connection
 )
 
 
@@ -94,6 +96,64 @@ def admin_required(view_function):
         return view_function(*args, **kwargs)
 
     return wrapper
+
+
+# ============================================================
+# TEMPORARY RENDER ADMIN ACCOUNT SETUP
+# ============================================================
+
+@app.route("/api/setup-admin", methods=["POST"])
+def setup_admin_api():
+
+    configured_token = os.environ.get("ADMIN_SETUP_TOKEN", "")
+    supplied_token = request.headers.get("X-Admin-Setup-Token", "")
+
+    if not configured_token or not supplied_token:
+        return jsonify({
+            "error": "Admin setup is unavailable."
+        }), 403
+
+    if not hmac.compare_digest(configured_token, supplied_token):
+        return jsonify({
+            "error": "Invalid setup token."
+        }), 403
+
+    data = request.get_json(silent=True) or {}
+    email = str(data.get("email", "")).strip().lower()
+
+    if not email:
+        return jsonify({
+            "error": "Email is required."
+        }), 400
+
+    connection = get_connection()
+
+    try:
+        cursor = connection.execute(
+            "UPDATE users SET role = 'admin' WHERE email = ? COLLATE NOCASE",
+            (email,)
+        )
+
+        connection.commit()
+
+        if cursor.rowcount == 0:
+            return jsonify({
+                "error": "No account found with that email."
+            }), 404
+
+        return jsonify({
+            "message": "Admin access granted. Log out and log in again."
+        }), 200
+
+    except Exception:
+        app.logger.exception("Admin account setup failed")
+
+        return jsonify({
+            "error": "Unable to update account role."
+        }), 500
+
+    finally:
+        connection.close()
 
 
 BENCHMARK_FILE = Path(__file__).parent / "benchmark_results.csv"
@@ -279,8 +339,6 @@ def products_api():
 
         return jsonify(products)
 
-    # Product creation is restricted to administrators.
-    # Product browsing stays public.
     current_user = _get_session_user()
 
     if current_user is None:
@@ -347,19 +405,16 @@ def products_api():
         return jsonify(product.to_dict()), 201
 
     except KeyError as error:
-
         return jsonify({
             "error": f"Missing field: {error.args[0]}"
         }), 400
 
     except (ValueError, TypeError) as error:
-
         return jsonify({
             "error": str(error)
         }), 400
-
-
-# ============================================================
+    
+    # ============================================================
 # INTELLIGENT PRODUCT SEARCH API
 # ============================================================
 
@@ -503,6 +558,8 @@ def intelligent_search():
         "search_time_ms": round(execution_time, 4),
         "results": results
     })
+
+
 # ============================================================
 # INVENTORY DASHBOARD API
 # ============================================================
@@ -791,18 +848,14 @@ def product_stats():
 
     return jsonify({
         "total_products": len(products),
-
         "average_price": round(
             sum(prices) / len(prices), 2
         ),
-
         "minimum_price": round(min(prices), 2),
         "maximum_price": round(max(prices), 2),
         "total_catalog_value": round(sum(prices), 2),
-
         "cheapest_product": cheapest.to_dict(),
         "most_expensive_product": expensive.to_dict(),
-
         "category_distribution": category_distribution
     })
 # ============================================================
@@ -818,7 +871,6 @@ def benchmark_api():
         }), 404
 
     try:
-
         results = []
 
         with BENCHMARK_FILE.open(
@@ -846,7 +898,6 @@ def benchmark_api():
                 }), 500
 
             for row in reader:
-
                 results.append({
                     "dataset_size": int(row["dataset_size"]),
                     "insertion_order": row["insertion_order"],
@@ -864,7 +915,6 @@ def benchmark_api():
         })
 
     except (ValueError, KeyError, OSError) as error:
-
         return jsonify({
             "error": f"Unable to read benchmark results: {str(error)}"
         }), 500
@@ -955,7 +1005,6 @@ def create_order_api():
 def orders_api():
 
     try:
-
         orders = get_all_orders()
 
         return jsonify({
@@ -964,7 +1013,6 @@ def orders_api():
         })
 
     except Exception:
-
         app.logger.exception("Unable to retrieve orders")
 
         return jsonify({
@@ -1070,11 +1118,9 @@ def update_order_status_api(order_id):
 def order_stats_api():
 
     try:
-
         return jsonify(get_order_summary())
 
     except Exception:
-
         app.logger.exception("Order statistics error")
 
         return jsonify({
@@ -1106,6 +1152,3 @@ if __name__ == "__main__":
         debug=True,
         use_reloader=False
     )
-    
-    # ============================================================
-#
