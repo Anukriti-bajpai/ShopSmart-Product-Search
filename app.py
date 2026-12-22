@@ -98,8 +98,9 @@ def admin_required(view_function):
     return wrapper
 
 
+
 # ============================================================
-# TEMPORARY RENDER ADMIN ACCOUNT SETUP
+# SECURE RENDER ADMIN ACCOUNT SETUP
 # ============================================================
 
 @app.route("/api/setup-admin", methods=["POST"])
@@ -118,34 +119,44 @@ def setup_admin_api():
             "error": "Invalid setup token."
         }), 403
 
-    data = request.get_json(silent=True) or {}
-    email = str(data.get("email", "")).strip().lower()
+    # Use the currently logged-in account
+    user_id = session.get("user_id")
 
-    if not email:
+    if not user_id:
         return jsonify({
-            "error": "Email is required."
-        }), 400
+            "error": "Please log in to the website first."
+        }), 401
+
+    # Confirm the account exists in this instance's database
+    user = get_user_by_id(user_id)
+
+    if not user:
+        return jsonify({
+            "error": "Your account was not found in this database. Please log in again."
+        }), 404
 
     connection = get_connection()
 
     try:
         cursor = connection.execute(
-            "UPDATE users SET role = 'admin' WHERE email = ? COLLATE NOCASE",
-            (email,)
+            "UPDATE users SET role = 'admin' WHERE user_id = ?",
+            (user_id,)
         )
 
         connection.commit()
 
         if cursor.rowcount == 0:
             return jsonify({
-                "error": "No account found with that email."
-            }), 404
+                "error": "Admin role could not be updated."
+            }), 500
 
         return jsonify({
-            "message": "Admin access granted. Log out and log in again."
+            "success": True,
+            "message": "Admin access granted. Please log out and log in again."
         }), 200
 
     except Exception:
+        connection.rollback()
         app.logger.exception("Admin account setup failed")
 
         return jsonify({
@@ -154,18 +165,6 @@ def setup_admin_api():
 
     finally:
         connection.close()
-
-
-BENCHMARK_FILE = Path(__file__).parent / "benchmark_results.csv"
-
-
-# ============================================================
-# HOME PAGE
-# ============================================================
-
-@app.route("/")
-def home():
-    return render_template("index.html")
 
 
 # ============================================================
