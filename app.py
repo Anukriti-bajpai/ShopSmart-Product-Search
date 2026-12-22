@@ -43,6 +43,13 @@ app.secret_key = os.environ.get(
 
 create_database()
 manager = ProductManager()
+# ============================================================
+# HOME PAGE
+# ============================================================
+
+@app.route("/")
+def home():
+    return render_template("index.html")
 
 
 # ============================================================
