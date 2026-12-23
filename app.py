@@ -127,40 +127,32 @@ def setup_admin_api():
             "error": "Invalid setup token."
         }), 403
 
-    # Use the currently logged-in account
-    user_id = session.get("user_id")
+    data = request.get_json(silent=True) or {}
+    email = str(data.get("email", "")).strip().lower()
 
-    if not user_id:
+    if not email:
         return jsonify({
-            "error": "Please log in to the website first."
-        }), 401
-
-    # Confirm the account exists in this instance's database
-    user = get_user_by_id(user_id)
-
-    if not user:
-        return jsonify({
-            "error": "Your account was not found in this database. Please log in again."
-        }), 404
+            "error": "Email is required."
+        }), 400
 
     connection = get_connection()
 
     try:
         cursor = connection.execute(
-            "UPDATE users SET role = 'admin' WHERE user_id = ?",
-            (user_id,)
+            "UPDATE users SET role = 'admin' WHERE email = ? COLLATE NOCASE",
+            (email,)
         )
 
         connection.commit()
 
         if cursor.rowcount == 0:
             return jsonify({
-                "error": "Admin role could not be updated."
-            }), 500
+                "error": "No account found with that email."
+            }), 404
 
         return jsonify({
             "success": True,
-            "message": "Admin access granted. Please log out and log in again."
+            "message": "Admin access granted. Log out and log in again."
         }), 200
 
     except Exception:
@@ -175,7 +167,7 @@ def setup_admin_api():
         connection.close()
 
 
-# ============================================================
+=================================================
 # USER REGISTRATION
 # ============================================================
 
